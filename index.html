@@ -1,0 +1,47 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ammonia | Exergy audit</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5f4;color:#123748;font:16px/1.5 system-ui;margin:0 auto;padding:4vw;max-width:1060px}small,footer{color:#466471}h1{font:clamp(32px,5vw,52px) Georgia;margin:12px 0}h2{font:26px Georgia;margin:0 0 16px}section,details{background:white;border:1px solid #dae1df;border-radius:12px;padding:22px;margin:16px 0}header,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:15px}header{background:#103749;color:white;padding:24px;border-radius:12px}b{display:block;font-size:32px;color:#89ead5;font-variant-numeric:tabular-nums}header div:nth-child(2) b{color:#ffd499}input,button{font:inherit;border-radius:6px;padding:8px;border:1px solid #adbfbe}input{width:100%;color:#103749;background:#f7fbfa}label{font-size:14px}button{background:#096e68;color:white;cursor:pointer;margin:4px 4px 8px 0}summary{cursor:pointer;font-weight:600}output{display:block;margin-top:14px;color:#00625e;font-weight:600}a{color:#096e68}table{width:100%;text-align:right;font-size:14px}td,th{padding:5px;border-bottom:1px solid #ddd}#warn{color:#a43a22}svg{width:100%;max-height:210px}footer{font-size:14px}@media print{button{display:none}header,header b{color:black!important}}
+</style>
+<small>H. HAMAM &nbsp; / &nbsp; COMPUTATIONAL SUPPLEMENT &nbsp; · &nbsp; 1.0.0</small>
+<h1>Ammonia decomposition and exergy</h1>
+<p>Change the flame temperature alone. Which quantity responds? Then adjust conversion while holding the heat duty fixed.</p>
+<button id=restore>Restore published inputs</button> <button id=equal>Set flame to source temperature</button> <button onclick="window.print()">Print results</button>
+<div id=warn role=alert></div>
+<header aria-live=polite><div>Eq. 6 · Chemical coefficient<b id=k></b></div><div>Eq. 11 · Carnot ratio<b id=r></b></div><div>Relative efficiency gain<b id=eff></b></div></header>
+<section><h2>01 &nbsp; Heat and chemistry</h2><div class=grid id=thermal></div><output id=gain></output>
+<svg id=curve viewBox="0 0 620 164" role=img aria-label="Chemical coefficient versus conversion and linear upper bound"></svg>
+<small>Teal shows Eq. 6 against conversion. The dashed line is X times the full-conversion coefficient. The dot marks your input. An ideal gas mixture of H₂, N₂ and residual NH₃ is assumed. Each point uses the same supplied heat. Equilibrium and physical feasibility are not imposed.</small>
+<details><summary>Reference values and equations</summary><p>Per mole of feed, n = (1.5X, 0.5X, 1−X). Model II chemical exergies b = (236.10, 0.72, 337.90) kJ/mol in the same order. The mixture gain is Σ nᵢ[bᵢ + RT₀ ln(nᵢ/(1+X))] − 337.90. Zero terms vanish. R = 0.008314462618 kJ/(mol K), T₀ = 298.15 K.</p>Eq. 6 divides the gain in MJ/kg by Q(1−298/Ts). Eq. 11 divides (1−298/Tf) by (1−298/Ts). Heat factors use the article’s rounded 298 K.</details></section>
+<section><h2>02 &nbsp; Combined cycle</h2><div class=grid id=power></div><output id=cycle></output><small>Both configurations receive the same fuel plus solar input. The solar-to-fuel ratio is a separate comparison. The steam residual equals heat input less shaft output and rejected heat.</small></section>
+<section><h2>03 &nbsp; Heating value</h2><div class=grid id=heat></div><output id=lhv></output><small>MJ per kg of initial ammonia. The product value interpolates between unreacted NH₃ and 1.5 × 2.01588 / 17.03052 times the hydrogen heating value. Sensible heat is excluded.</small></section>
+<details><summary>04 &nbsp; Validation · Table 2</summary><p>Relative errors use the experimental denominator. Absolute errors are in percentage points.</p><div id=tol></div><output id=summary></output><div style="overflow:auto"><table><thead><tr><th>°C<th>bar<th>Sim. %<th>Exp. %<th>Abs. pp<th>Rel. %</tr></thead><tbody id=rows></tbody></table></div></details>
+<footer>Source &nbsp; <a href="https://doi.org/10.1016/j.fuel.2026.140722">Pashchenko, Fuel 429, 140722</a> · Eqs. 1, 6, 8, 9 and 11, Fig. 6 and Table 2. Standard exergies from Moran and Shapiro, 5th ed., Table A-26. Calculations run locally.</footer>
+<script>
+const $=id=>document.getElementById(id),out=(id,v)=>$(id).textContent=v,fmt=(v,d=3)=>v.toFixed(d)
+function inputs(id,items){$(id).innerHTML=items.map(([key,label,n])=>'<label>'+label+'<input type=number step=any id="'+key+'" value="'+n+'"></label>').join('')}
+inputs('thermal',[['x','Conversion X (0–1)',1],['q','Heat Q (MJ/kg)',4.99],['s','Source Ts (K)',973],['f','Flame Tf (K)',2573]])
+inputs('power',[['fuel','Fuel (MW)',104.91],['sun','Solar (MW)',25.05],['a','Steam case · gas (MW)',40],['b','Steam case · steam (MW)',20.02],['c','Reforming · gas (MW)',48.73],['d','Reforming · steam (MW)',16.93],['e','Reforming · steam in (MW)',58.79],['h','Reforming · rejected (MW)',38.79]])
+inputs('heat',[['n','NH₃ (MJ/kg)',18.6],['y','H₂ (MJ/kg)',120],['target','Target (MJ/kg)',21.61]])
+inputs('tol',[['t','Relative tolerance (%)',.5]])
+const data=[[350.0, 10.0, 7.3, 7.36], [350.0, 30.0, 17.69, 17.79], [350.0, 50.0, 25.0, 25.09], [375.0, 10.0, 5.19, 5.24], [375.0, 30.0, 13.31, 13.34], [375.0, 50.0, 19.41, 19.45], [375.0, 100.0, 30.91, 30.96], [400.0, 10.0, 3.86, 3.84], [400.0, 30.0, 9.99, 10.09], [400.0, 50.0, 15.07, 15.09], [400.0, 100.0, 24.84, 24.89], [425.0, 10.0, 2.8, 2.79], [425.0, 30.0, 7.55, 7.6], [425.0, 50.0, 11.66, 11.69], [425.0, 100.0, 20.14, 20.22], [450.0, 10.0, 1.99, 2.03], [450.0, 30.0, 5.75, 5.79], [450.0, 50.0, 9.09, 9.12], [450.0, 100.0, 16.3, 16.34], [475.0, 10.0, 1.61, 1.62], [475.0, 30.0, 4.51, 4.53], [475.0, 50.0, 7.11, 7.13], [475.0, 100.0, 13.01, 12.98], [500.0, 10.0, 1.21, 1.2], [500.0, 30.0, 3.51, 3.48], [500.0, 50.0, 5.61, 5.58], [500.0, 100.0, 10.41, 10.4]],all=()=>Array.from(document.querySelectorAll('input'))
+function update(){
+const {x,q,s,f,fuel,sun,a,b,c,d,e,h,n,y,target,t}=Object.fromEntries(all().map(i=>[i.id,i.valueAsNumber]))
+if(all().some(i=>!(i.valueAsNumber>=0)||i.valueAsNumber>1e8)||x>1||q<=0||s<=298||f<=298||fuel<=0||a+b<=0){
+out('warn','Use finite nonnegative inputs up to 10⁸, conversion from 0 to 1, temperatures above 298 K and positive duty, fuel and baseline power.')
+for(const id of ['k','r','eff','cycle','lhv','gain','summary','rows','curve'])out(id,'');return}
+out('warn','')
+const g=z=>[1.5*z,.5*z,1-z].reduce((sum,m,i)=>sum+(m?m*([236.1,.72,337.9][i]+.008314462618*298.15*Math.log(m/(1+z))):0),-337.9)
+const heat=q*(1-298/s),K=z=>g(z)/17.03052/heat
+out('k',fmt(K(x),5));out('r',fmt((1-298/f)/(1-298/s),5));out('gain','Chemical gain '+fmt(g(x))+' kJ/mol   ·   Heat exergy '+fmt(heat)+' MJ/kg   ·   Full conversion '+fmt(K(1),5))
+const pts=Array.from({length:101},(_,j)=>K(j/100)),lo=Math.min(...pts),hi=K(1),Y=v=>126-106*(v-lo)/(hi-lo)
+$('curve').innerHTML='<g fill="#496371" font-size="13"><text x="5" y="24">'+fmt(hi)+'</text><text x="5" y="130">'+fmt(lo)+'</text><text x="80" y="151">0</text><text x="285" y="151">Conversion X</text><text x="590" y="151">1</text></g><path stroke="#a56722" stroke-dasharray="6 4" d="M80 '+Y(0)+' L590 20"/><polyline stroke="#00796e" fill="none" stroke-width="3" points="'+pts.map((v,j)=>(80+j*5.1)+','+Y(v)).join(' ')+'"/><circle r="6" fill="#11374a" cx="'+(80+510*x)+'" cy="'+Y(K(x))+'"/>'
+const A=a+b,B=c+d,I=fuel+sun
+out('eff',fmt(100*(B/A-1),2)+'%');out('cycle','Steam '+fmt(A,2)+' MW ('+fmt(100*A/I,2)+'%) · Reforming '+fmt(B,2)+' MW ('+fmt(100*B/I,2)+'%) · Change '+fmt(100*(B-A)/I,2)+' pp · Solar/fuel '+fmt(100*sun/fuel,2)+'% · Steam residual '+fmt(e-d-h,2)+' MW')
+const L=y*1.5*2.01588/17.03052,z=(target-n)/(L-n)
+out('lhv','At selected X '+fmt(n*(1-x)+L*x,4)+' · Maximum '+fmt(Math.max(n,L),4)+' · Target '+(Math.abs(L-n)<1e-12?(target===n?'at all conversions':'unreachable'):'requires X = '+fmt(z)+(z>1||z<0?' (outside range)':'')))
+let count=0
+$('rows').innerHTML=data.map(([T,p,u,v])=>{let err=Math.abs(u-v),rel=100*err/v,over=rel>t+1e-12;count+=Number(over);return '<tr style="background:'+(over?'#fff0dc':'white')+'">'+[T,p,fmt(u,2),fmt(v,2),fmt(err,2),fmt(rel,3)].map(w=>'<td>'+w+'</td>').join('')+'</tr>'}).join('')
+out('summary',count+' of 27 entries exceed the tolerance (shaded).')
+}
+document.addEventListener('input',update);$('restore').onclick=()=>{all().forEach(i=>i.value=i.defaultValue);update()};$('equal').onclick=()=>{$('f').value=$('s').value;update()};update()
+</script></html>
